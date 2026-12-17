@@ -4,7 +4,6 @@ import tempfile
 
 from theme import apply_theme
 
-import cv2
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -194,6 +193,7 @@ with tab_video:
     elif model is None:
         st.error("Model belum tersedia.")
     elif st.button("Proses video"):
+        import cv2  # dimuat di sini agar error OpenCV tidak menghentikan seluruh aplikasi
         tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".mp4")
         tmp.write(video.getvalue())
         tmp.close()
