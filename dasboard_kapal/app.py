@@ -69,6 +69,15 @@ def load_model(path):
     return YOLO(path)
 
 
+def draw(result):
+    """Menggambar kotak deteksi dengan label berukuran kecil dan rapi."""
+    try:
+        im = result.plot(line_width=2, font_size=9)
+    except TypeError:
+        im = result.plot(line_width=2)
+    return im[:, :, ::-1]
+
+
 def run_predict(model, rgb, conf, iou):
     return model.predict(rgb, imgsz=640, conf=conf, iou=iou, verbose=False)[0]
 
@@ -161,7 +170,7 @@ with tab_gambar:
             scores = hasil.boxes.conf.cpu().numpy()
         else:
             pred, scores = np.zeros((0, 4)), np.zeros(0)
-        st.image(hasil.plot()[:, :, ::-1], caption=f"{len(pred)} kapal terdeteksi", use_container_width=True)
+        st.image(draw(hasil), caption=f"{len(pred)} kapal terdeteksi", width=600)
         c1, c2 = st.columns(2)
         c1.metric("Jumlah kapal terdeteksi", len(pred))
         c2.metric("Confidence rata-rata", fmt(float(scores.mean())) if len(scores) else "-")
@@ -229,7 +238,7 @@ with tab_nms:
         kolom = st.columns(len(NMS_LIST))
         for col, thr in zip(kolom, NMS_LIST):
             r = run_predict(model, arr, conf, thr)
-            col.image(r.plot()[:, :, ::-1], caption=f"NMS {fmt(thr, 2)}: {len(r.boxes)} kapal", use_container_width=True)
+            col.image(draw(r), caption=f"NMS {fmt(thr, 2)}: {len(r.boxes)} kapal", use_container_width=True)
         st.caption("Ambang rendah membuang lebih banyak kotak. Ambang tinggi mempertahankan lebih banyak kotak, termasuk kotak ganda.")
 
 # ---------- Evaluasi model ----------
